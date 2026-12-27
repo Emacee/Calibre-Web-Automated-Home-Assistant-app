@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.0.16
+
+Still based on Calibre-Web Automated v4.0.8.
+
+- Uploads through Home Assistant are streamed to the app instead of being
+  held in memory by the Supervisor first, which refuses anything over 16 MB
+- Uploading from Safari (iPhone, iPad, Mac) now ends on the task list
+  instead of a page of raw JSON. Safari skips the upload progress bar and
+  sends the form directly; CWA answered that with the reply meant for the
+  progress bar (fix from CWA's main branch, not released yet)
+- Uploaded files whose names are not in Latin script, or are very long, no
+  longer get lost in ingest or fail with "File name too long" (fixes from
+  CWA's main branch)
+- Calibre 9.21 (was 9.1, as shipped by CWA v4.0.8)
+
 ## 4.0.15
 
 Still based on Calibre-Web Automated v4.0.8.

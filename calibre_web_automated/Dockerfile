@@ -11,6 +11,11 @@ ARG CWA_VERSION=v4.0.8
 
 FROM crocodilestick/calibre-web-automated:${CWA_VERSION} AS cwa
 
+# Set by the Home Assistant builder (amd64 / aarch64)
+ARG BUILD_ARCH=amd64
+# Calibre (calibredb, ebook-convert) newer than the 9.1 that CWA v4.0.8 ships
+ARG CALIBRE_VERSION=9.21.0
+
 # nginx: ingress proxy (X-Ingress-Path -> X-Script-Name)
 # apt-get upgrade: the upstream image is only as current as its release, so
 # this applies the Ubuntu security fixes published since (ImageMagick and
@@ -18,8 +23,32 @@ FROM crocodilestick/calibre-web-automated:${CWA_VERSION} AS cwa
 # time the app is built.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends nginx \
+    && apt-get install -y --no-install-recommends nginx patch \
     && rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/*
+
+# Calibre from its GitHub release (the same build as calibre-ebook.com),
+# replacing the one in the upstream image
+RUN case "${BUILD_ARCH}" in \
+        amd64) calibre_arch=x86_64 ;; \
+        aarch64) calibre_arch=arm64 ;; \
+        *) echo "unsupported arch ${BUILD_ARCH}" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/calibre.txz \
+       "https://github.com/kovidgoyal/calibre/releases/download/v${CALIBRE_VERSION}/calibre-${CALIBRE_VERSION}-${calibre_arch}.txz" \
+    && rm -rf /app/calibre && mkdir -p /app/calibre \
+    && tar -xJf /tmp/calibre.txz -C /app/calibre \
+    && rm /tmp/calibre.txz \
+    && printf "%s\n" "${CALIBRE_VERSION}" > /CALIBRE_RELEASE
+
+# Upload fixes from CWA's main branch, not yet in a release:
+# - an upload from Safari (iPhone, iPad, Mac) ends on the task list instead
+#   of a page of raw JSON (upstream 8373ba2)
+# - file names that are not ASCII or very long no longer fail or get lost
+#   in ingest (upstream 68a7d48, 4a722d7)
+COPY patches/ /tmp/patches/
+RUN patch -p1 -d /app/calibre-web-automated < /tmp/patches/upload-fixes.patch \
+    && python3 -m py_compile /app/calibre-web-automated/cps/editbooks.py \
+    && rm -rf /tmp/patches
 
 # Calibre ships in /app/calibre, but upstream runs its post-install (command
 # links in /usr/bin and such) at every container start, which takes minutes

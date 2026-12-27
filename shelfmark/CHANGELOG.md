@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.9.1
+
+Based on Shelfmark v1.9.1 (was v1.5.1). Among the upstream changes:
+
+- Security: a book title could reach the Calibre library check as shell
+  syntax; requests that a book site can steer can no longer end on the local
+  network
+- Hardcover: better matching of titles with a subtitle or series marker,
+  and the library check recognises more books you already own
+- More reliable downloads: a cancelled or stuck download no longer holds
+  the queue, retries stay linked to their request
+- The settings API no longer returns stored passwords and secrets
+
+Anna's Archive went offline in mid-December 2026. Shelfmark finds books
+through LibGen until upstream adds a Welib search (planned for v1.11).
+
 ## 1.5.1.2
 
 Still based on Shelfmark v1.5.1.

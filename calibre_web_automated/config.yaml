@@ -1,5 +1,5 @@
 name: Calibre-Web Automated
-version: "4.0.15"
+version: "4.0.16"
 slug: calibre_web_automated
 description: >-
   Calibre-Web Automated: e-book library with web reader, automatic ingest,
@@ -15,6 +15,10 @@ boot: auto
 
 ingress: true
 ingress_port: 8099
+# Pass uploads to the app as a stream instead of reading them into memory
+# first, where the Supervisor refuses bodies over 16 MB (most PDFs, comics
+# and illustrated e-books)
+ingress_stream: true
 panel_icon: mdi:bookshelf
 panel_title: Calibre
 panel_admin: false
